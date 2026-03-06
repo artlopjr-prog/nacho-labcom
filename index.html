@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Nacho Lab</title>
+
+  <!-- PWA Meta Tags -->
+  <meta name="description" content="Crea la fórmula de tu antojo — Nachos premium personalizados en Ciudad de Panamá"/>
+  <meta name="theme-color" content="#f5c518"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="NachoLab"/>
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Nacho Lab — Crea tu fórmula"/>
+  <meta property="og:description" content="Nachos premium personalizados. Ordena online."/>
+  <meta property="og:type" content="website"/>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="/manifest.json"/>
+
+  <!-- Apple Touch Icons (generated as inline SVG fallback) -->
+  <link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+  <link rel="icon" type="image/png" href="/icons/icon-192.png"/>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --black:   #0e0e0e;
+      --black2:  #161616;
+      --black3:  #1e1e1e;
+      --black4:  #272727;
+      --yellow:  #f5c518;
+      --yellow2: #ffd84d;
+      --yellow3: rgba(245,197,24,.1);
+      --gray:    #888;
+      --gray2:   #555;
+      --white:   #f0f0f0;
+      --green:   #4ade80;
+      --red:     #ff6b6b;
+      --radius:  14px;
+      --font-d:  'Bebas Neue', sans-serif;
+      --font-b:  'DM Sans', sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bot: env(safe-area-inset-bottom, 0px);
+    }
+
+    html { height: 100%; }
+    body {
+      font-family: var(--font-b);
+      background: var(--black);
+      color: var(--white);
+      height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      padding-bottom: calc(72px + var(--safe-bot));
+    }
+
+    /* ── BOTTOM NAV (mobile-first) ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 200;
+      background: rgba(14,14,14,.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #222;
+      display: flex;
+      padding: 8px 0 calc(8px + var(--safe-bot));
+    }
+    .bnav-item {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      padding: 6px 4px; cursor: pointer;
+      border: none; background: transparent;
+      color: var(--gray); font-family: var(--font-b);
+      font-size: 11px; font-weight: 500;
+      transition: color .2s; position: relative;
+    }
+    .bnav-item.active { color: var(--yellow); }
+    .bnav-item .icon { font-size: 22px; line-height: 1; }
+    .bnav-badge {
+      position: absolute; top: 4px; right: calc(50% - 18px);
+      background: var(--yellow); color: var(--black);
+      border-radius: 10px; padding: 1px 5px;
+      font-size: 10px; font-weight: 800; min-width: 16px; text-align: center;
+    }
+
+    /* ── TOP HEADER ── */
+    .top-header {
+      padding: calc(var(--safe-top) + 14px) 20px 14px;
+      background: rgba(14,14,14,.95);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e1e1e;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+    }
+    .header-logo { font-family: var(--font-d); font-size: 26px; color: var(--yellow); letter-spacing: 2px; }
+    .header-logo span { color: var(--white); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .header-cart-btn {
+      background: var(--black3); border: 1px solid #333;
+      border-radius: 10px; padding: 8px 14px; cursor: pointer;
+      color: var(--white); font-size: 13px; font-weight: 600;
+      display: flex; align-items: center; gap: 6px;
+      font-family: var(--font-b); transition: border-color .2s;
+    }
+    .header-cart-btn:hover { border-color: var(--yellow); }
+    .cart-count {
+      background: var(--yellow); color: var(--black);
+      border-radius: 50%; width: 18px; height: 18px;
+      font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, var(--black) 0%, #1c1400 55%, var(--black) 100%);
+      padding: 40px 24px 36px;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 70% 50% at 50% 70%, rgba(245,197,24,.09) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .hero-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,197,24,.12); border: 1px solid rgba(245,197,24,.25);
+      color: var(--yellow); padding: 5px 14px; border-radius: 20px;
+      font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: var(--font-d);
+      font-size: clamp(52px, 16vw, 88px);
+      line-height: .9; color: var(--white);
+    }
+    .hero h1 em { color: var(--yellow); font-style: normal; }
+    .hero p {
+      margin-top: 14px; color: var(--gray);
+      font-size: 14px; line-height: 1.6;
+      max-width: 320px; margin-inline: auto;
+    }
+    .hero-actions { display: flex; gap: 10px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+
+    /* ── SECTION WRAPPER ── */
+    .screen { padding: 0 0 24px; }
+    .screen-pad { padding: 20px 20px 0; }
+
+    .section-head { margin-bottom: 4px; }
+    .section-title { font-family: var(--font-d); font-size: 32px; color: var(--white); letter-spacing: .5px; }
+    .section-title em { color: var(--yellow); font-style: normal; }
+    .section-sub { font-size: 13px; color: var(--gray); margin-top: 3px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 13px 22px; border-radius: 12px; border: none;
+      font-family: var(--font-b); font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: all .2s; text-decoration: none;
+    }
+    .btn-primary { background: var(--yellow); color: var(--black); }
+    .btn-primary:active { background: var(--yellow2); transform: scale(.97); }
+    .btn-secondary { background: transparent; color: var(--white); border: 1.5px solid #333; }
+    .btn-secondary:active { border-color: var(--yellow); color: var(--yellow); }
+    .btn-ghost { background: transparent; color: var(--gray); border: 1px solid #2a2a2a; font-size: 13px; padding: 10px 16px; }
+    .btn-wa { background: #25d366; color: #fff; }
+    .btn-wa:active { background: #1fba5a; transform: scale(.97); }
+    .btn-danger { background: rgba(255,107,107,.1); color: var(--red); border: 1px solid rgba(255,107,107,.2); padding: 8px 14px; font-size: 13px; }
+    .btn-full { width: 100%; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* ── STEP PILLS ── */
+    .steps-scroll { display: flex; gap: 8px; padding: 16px 20px 4px; overflow-x: auto; scrollbar-width: none; }
+    .steps-scroll::-webkit-scrollbar { display: none; }
+    .step-pill {
+      flex-shrink: 0; padding: 7px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 600; cursor: pointer; border: 1.5px solid #2a2a2a;
+      color: var(--gray); background: var(--black2); transition: all .15s;
+      font-family: var(--font-b);
+    }
+    .step-pill.active { border-color: var(--yellow); color: var(--yellow); background: var(--yellow3); }
+    .step-pill.done { border-color: #2d5c2d; color: var(--green); background: rgba(74,222,128,.06); }
+
+    /* ── CARDS ── */
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 16px 20px 0; }
+    .card-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .select-card {
+      background: var(--black2); border: 1.5px solid #2a2a2a;
+      border-radius: var(--radius); padding: 16px 12px;
+      cursor: pointer; transition: all .2s; text-align: center;
+      position: relative; -webkit-tap-highlight-color: transparent;
+    }
+    .select-card:active { transform: scale(.97); }
+    .select-card.selected { border-color: var(--yellow); background: var(--yellow3); }
+    .card-emoji { font-size: 30px; margin-bottom: 8px; }
+    .card-name { font-size: 13px; font-weight: 600; color: var(--white); line-height: 1.3; }
+    .card-sub { font-size: 11px; color: var(--gray); margin-top: 3px; }
+    .card-price-tag { font-size: 11px; color: var(--yellow); margin-top: 4px; font-weight: 700; }
+    .card-check {
+      position: absolute; top: 8px; right: 8px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--yellow); color: var(--black);
+      font-size: 10px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; transform: scale(.5); transition: all .2s;
+    }
+    .select-card.selected .card-check { opacity: 1; transform: scale(1); }
+
+    /* ── SIZE CARDS ── */
+    .size-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; padding: 16px 20px 0; }
+    .size-card {
+      background: var(--black2); border: 1.5px solid #2a2a2a;
+      border-radius: var(--radius); padding: 18px 8px;
+      cursor: pointer; transition: all .2s; text-align: center;
+    }
+    .size-card.selected { border-color: var(--yellow); background: var(--yellow3); }
+    .size-card:active { transform: scale(.97); }
+    .sz-name { font-family: var(--font-d); font-size: 22px; color: var(--white); }
+    .sz-oz { font-size: 11px; color: var(--gray); margin-top: 2px; }
+    .sz-price { font-size: 22px; font-weight: 700; color: var(--yellow); margin-top: 8px; }
+    .sz-badge { font-size: 10px; color: var(--green); margin-top: 3px; font-weight: 600; }
+
+    /* ── TOPPINGS ── */
+    .toppings-wrap { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px 20px 0; }
+    .topping-chip {
+      padding: 9px 14px; border-radius: 22px; border: 1.5px solid #2a2a2a;
+      background: var(--black2); color: var(--gray);
+      font-size: 13px; font-weight: 500; cursor: pointer; transition: all .15s;
+      display: flex; align-items: center; gap: 6px; font-family: var(--font-b);
+    }
+    .topping-chip:active { transform: scale(.95); }
+    .topping-chip.active { border-color: var(--yellow); color: var(--white); background: var(--yellow3); }
+
+    /* ── SUMMARY BOX ── */
+    .summary-box {
+      background: var(--black2); border: 1px solid #2a2a2a;
+      border-radius: var(--radius); padding: 18px; margin: 16px 20px 0;
+    }
+    .sum-row { display: flex; justify-content: space-between; align-items: flex-start; padding: 7px 0; }
+    .sum-row + .sum-row { border-top: 1px solid #1e1e1e; }
+    .sum-label { font-size: 13px; color: var(--gray); }
+    .sum-value { font-size: 13px; color: var(--white); font-weight: 500; text-align: right; max-width: 60%; }
+    .sum-total { border-top: 1.5px solid #333 !important; margin-top: 4px; padding-top: 12px !important; }
+    .sum-total .sum-label { color: var(--white); font-weight: 700; font-size: 15px; }
+    .sum-total .sum-value { color: var(--yellow); font-size: 26px; font-weight: 700; font-family: var(--font-d); }
+
+    /* ── BTN ROW ── */
+    .btn-row { display: flex; gap: 10px; padding: 16px 20px 0; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1; min-width: 120px; }
+
+    /* ── HEAT BAR ── */
+    .heat-row { display: flex; gap: 3px; margin-top: 5px; justify-content: center; }
+    .heat-dot { width: 7px; height: 7px; border-radius: 50%; background: #2a2a2a; }
+    .heat-dot.on { background: #f5830a; }
+
+    /* ── CART ── */
+    .cart-item {
+      background: var(--black2); border: 1px solid #2a2a2a;
+      border-radius: var(--radius); padding: 16px; margin: 12px 20px 0;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .cart-item-body { flex: 1; }
+    .cart-item-body h4 { font-size: 15px; font-weight: 600; color: var(--white); }
+    .cart-item-body p { font-size: 12px; color: var(--gray); margin-top: 4px; line-height: 1.5; }
+    .cart-item-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; flex-shrink: 0; }
+    .cart-item-price { font-size: 20px; font-weight: 700; color: var(--yellow); }
+    .cart-empty { text-align: center; padding: 60px 20px; }
+    .cart-empty .big-emoji { font-size: 52px; margin-bottom: 12px; }
+    .cart-empty h3 { font-size: 18px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+    .cart-empty p { font-size: 14px; color: var(--gray); margin-bottom: 20px; }
+
+    .cart-total-card {
+      background: var(--black3); border: 1px solid #2a2a2a;
+      border-radius: var(--radius); padding: 18px 20px; margin: 16px 20px 0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .tot-label { font-size: 13px; color: var(--gray); margin-bottom: 2px; }
+    .tot-amount { font-family: var(--font-d); font-size: 38px; color: var(--yellow); }
+
+    /* ── PAYMENT METHODS ── */
+    .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 14px 20px 0; }
+    .pay-card {
+      background: var(--black2); border: 1.5px solid #2a2a2a;
+      border-radius: var(--radius); padding: 16px 12px; cursor: pointer;
+      text-align: center; transition: all .2s; font-family: var(--font-b);
+    }
+    .pay-card:active { transform: scale(.97); }
+    .pay-card.selected { border-color: var(--yellow); background: var(--yellow3); }
+    .pay-icon { font-size: 28px; margin-bottom: 6px; }
+    .pay-name { font-size: 14px; font-weight: 700; color: var(--white); }
+    .pay-desc { font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+    /* ── DIVIDER ── */
+    .divider { border: none; border-top: 1px solid #1e1e1e; margin: 20px 0; }
+
+    /* ── TRACKER ── */
+    .track-form { padding: 20px; }
+    .input-group { margin-bottom: 16px; }
+    .input-group label { display: block; font-size: 11px; font-weight: 700; color: var(--gray); margin-bottom: 6px; letter-spacing: 1px; text-transform: uppercase; }
+    .input-group input,
+    .input-group select,
+    .input-group textarea {
+      width: 100%; background: var(--black2); border: 1.5px solid #2a2a2a;
+      border-radius: 12px; padding: 14px 16px; color: var(--white);
+      font-family: var(--font-b); font-size: 16px; outline: none;
+      transition: border-color .2s; -webkit-appearance: none;
+    }
+    .input-group input:focus,
+    .input-group select:focus,
+    .input-group textarea:focus { border-color: var(--yellow); }
+    .input-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+    .input-group select option { background: #1e1e1e; }
+    .input-group textarea { resize: vertical; min-height: 80px; }
+    .input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    .track-result { padding: 0 20px 20px; }
+    .track-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .track-id-label { font-size: 12px; color: var(--gray); }
+    .track-id { font-family: var(--font-d); font-size: 30px; color: var(--yellow); }
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .tag-y { background: rgba(245,197,24,.12); color: var(--yellow); }
+    .tag-g { background: rgba(74,222,128,.1); color: var(--green); }
+
+    .track-steps { display: flex; flex-direction: column; }
+    .track-step { display: flex; gap: 16px; }
+    .track-line { display: flex; flex-direction: column; align-items: center; }
+    .track-dot {
+      width: 38px; height: 38px; border-radius: 50%;
+      border: 2px solid #2a2a2a; background: var(--black2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; transition: all .3s;
+    }
+    .track-dot.active { border-color: var(--yellow); background: rgba(245,197,24,.12); }
+    .track-dot.done { border-color: var(--green); background: rgba(74,222,128,.1); }
+    .track-conn { width: 2px; flex: 1; background: #2a2a2a; margin: 4px 0; min-height: 28px; transition: background .3s; }
+    .track-conn.done { background: var(--green); }
+    .track-info { padding: 2px 0 24px; }
+    .track-info h4 { font-size: 15px; font-weight: 600; }
+    .track-info p { font-size: 13px; color: var(--gray); margin-top: 2px; }
+    .track-info .track-time { font-size: 12px; color: var(--yellow); margin-top: 3px; }
+    .track-step .active-h4 { color: var(--yellow); }
+    .track-step .done-h4 { color: var(--green); }
+    .track-step .idle-h4 { color: var(--gray2); }
+
+    .wa-hint {
+      background: rgba(245,197,24,.05); border: 1px solid rgba(245,197,24,.15);
+      border-radius: var(--radius); padding: 16px; margin-top: 20px;
+    }
+    .wa-hint p { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
+
+    /* ── EVENTS ── */
+    .event-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 16px 20px 0; }
+    .event-card {
+      background: var(--black2); border: 1.5px solid #2a2a2a;
+      border-radius: var(--radius); padding: 18px 14px; cursor: pointer; transition: all .2s;
+    }
+    .event-card:active { transform: scale(.97); }
+    .event-card.selected { border-color: var(--yellow); background: var(--yellow3); }
+    .ev-icon { font-size: 30px; margin-bottom: 8px; }
+    .ev-name { font-size: 13px; font-weight: 700; color: var(--white); line-height: 1.3; }
+    .ev-min { font-size: 11px; color: var(--gray); margin-top: 3px; }
+    .ev-price { font-size: 13px; color: var(--yellow); font-weight: 700; margin-top: 5px; }
+
+    .success-screen { text-align: center; padding: 60px 24px; }
+    .success-screen .s-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-screen h2 { font-family: var(--font-d); font-size: 36px; color: var(--yellow); margin-bottom: 8px; }
+    .success-screen p { font-size: 14px; color: var(--gray); max-width: 300px; margin: 0 auto 24px; line-height: 1.6; }
+
+    /* ── INSTALL BANNER ── */
+    .install-banner {
+      background: linear-gradient(135deg, #1a1200, #201800);
+      border: 1px solid rgba(245,197,24,.25);
+      border-radius: var(--radius); padding: 16px; margin: 16px 20px 0;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .install-icon { font-size: 32px; flex-shrink: 0; }
+    .install-text h4 { font-size: 14px; font-weight: 700; color: var(--white); }
+    .install-text p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+    .install-btn {
+      background: var(--yellow); color: var(--black); border: none;
+      border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 700;
+      cursor: pointer; font-family: var(--font-b); flex-shrink: 0; transition: all .2s;
+    }
+    .install-btn:active { transform: scale(.95); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: calc(80px + var(--safe-bot)); left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #112211; border: 1px solid #4ade80; color: var(--green);
+      padding: 12px 20px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      z-index: 999; transition: all .3s; white-space: nowrap; opacity: 0; pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast.error { background: #221111; border-color: var(--red); color: var(--red); }
+
+    /* ── MISC ── */
+    .info-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 20px 0; }
+    .info-note { font-size: 12px; color: var(--gray); text-align: center; padding: 8px 20px; line-height: 1.5; }
+
+    /* scroll-lock helper */
+    .no-scroll { overflow: hidden; }
+
+    @media (min-width: 500px) {
+      .card-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+      .event-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+
+<!-- React + Babel (no build needed for demo; replace with Vite build for production) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useRef } = React;
+
+/* ═══════════════════════════════ DATA ═══════════════════════════════════════ */
+const WHATSAPP = "50769876543"; // ← CAMBIAR por número real
+
+const SIZES = [
+  { id:"reg",   name:"Regular", oz:"12 oz", price:10, badge:""            },
+  { id:"lg",    name:"Large",   oz:"16 oz", price:12, badge:"Más popular" },
+  { id:"xl",    name:"XL Lab",  oz:"20 oz", price:14, badge:"El máximo"   },
+];
+const BASES = [
+  { id:"classic", name:"Classic Salted",  emoji:"🟡", sub:"Crujientes y salados"     },
+  { id:"chili",   name:"Chili Lime",       emoji:"🌶️", sub:"Toque cítrico-picante"  },
+  { id:"black",   name:"Black Bean",       emoji:"⚫", sub:"Con frijol negro"         },
+];
+const PROTEINS = [
+  { id:"chicken", name:"Pollo a la Plancha", emoji:"🍗", extra:0 },
+  { id:"beef",    name:"Carne Molida",        emoji:"🥩", extra:0 },
+  { id:"carnitas",name:"Carnitas",            emoji:"🐷", extra:1 },
+  { id:"shrimp",  name:"Camarón",             emoji:"🦐", extra:2 },
+  { id:"veggie",  name:"Veggie Mix",          emoji:"🥦", extra:0 },
+];
+const TOPPINGS = [
+  { id:"jal", name:"Jalapeño",      emoji:"🌶️" },
+  { id:"cor", name:"Maíz",          emoji:"🌽" },
+  { id:"tom", name:"Tomate",        emoji:"🍅" },
+  { id:"oni", name:"Cebolla Morada",emoji:"🧅" },
+  { id:"avo", name:"Aguacate",      emoji:"🥑" },
+  { id:"bns", name:"Frijoles",      emoji:"🫘" },
+  { id:"cil", name:"Cilantro",      emoji:"🌿" },
+  { id:"src", name:"Crema Agria",   emoji:"🥛" },
+];
+const SALSAS = [
+  { id:"queso", name:"Queso Fundido", emoji:"🧀", heat:0 },
+  { id:"spicy", name:"Salsa Picante", emoji:"🌶️", heat:3 },
+  { id:"verde", name:"Salsa Verde",   emoji:"💚", heat:1 },
+  { id:"bbq",   name:"BBQ Ahumada",   emoji:"🔥", heat:2 },
+  { id:"ranch", name:"Ranch Especial",emoji:"🤍", heat:0 },
+];
+const PAYMENTS = [
+  { id:"yappy",   icon:"💛", name:"Yappy",   desc:"Banco General"  },
+  { id:"nequi",   icon:"💜", name:"Nequi",   desc:"Bancolombia PTY"},
+  { id:"cash",    icon:"💵", name:"Efectivo",desc:"En el truck"    },
+  { id:"card",    icon:"💳", name:"Tarjeta", desc:"Visa / Master"  },
+];
+const EVENTS = [
+  { id:"corp", name:"Almuerzo Corporativo",     icon:"🏢", min:20, ppp:10 },
+  { id:"bday", name:"Cumpleaños",               icon:"🎉", min:15, ppp:11 },
+  { id:"fest", name:"Festival / Evento Público",icon:"🎪", min:50, ppp:9  },
+  { id:"priv", name:"Evento Privado",           icon:"✨", min:10, ppp:12 },
+];
+const STEPS = ["Tamaño","Base","Proteína","Toppings","Salsa","Resumen"];
+
+/* ═══════════════════════════════ HELPERS ════════════════════════════════════ */
+const price = (sz, pr) => (sz?.price||12) + (pr?.extra||0);
+
+const wa = (msg) => {
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`,"_blank");
+};
+
+const orderMsg = (cart, pay) => [
+  `🌮 *PEDIDO — NACHO LAB*`,`─────────────────`,
+  ...cart.map((it,i)=>[
+    `*Orden ${i+1} — ${it.size.name}*`,
+    `Base: ${it.base.name}`,
+    `Proteína: ${it.protein.name}`,
+    `Toppings: ${it.toppings.map(t=>t.name).join(", ")||"Sin extras"}`,
+    `Salsa: ${it.salsa.name}`,
+    `Precio: $${it.price.toFixed(2)}`,
+  ].join("\n")),
+  `─────────────────`,
+  `*TOTAL: $${cart.reduce((s,i)=>s+i.price,0).toFixed(2)}*`,
+  `💳 Pago: ${pay}`,
+  `\n¡Confirmar disponibilidad! 🙏`,
+].join("\n");
+
+const eventMsg = (f, et) => [
+  `🎪 *RESERVA — NACHO LAB*`,`─────────────────`,
+  `Tipo: ${et.name}`,`Fecha: ${f.date}`,`Hora: ${f.time}`,
+  `Personas: ${f.guests}`,`Dirección: ${f.address}`,
+  `Contacto: ${f.name} · ${f.phone}`,
+  f.notes ? `Notas: ${f.notes}` : "",
+  `─────────────────`,
+  `*Estimado: $${(Number(f.guests)*et.ppp).toFixed(2)}*`,
+  `\nEsperamos coordinar con usted 🌮`,
+].filter(Boolean).join("\n");
+
+/* ═══════════════════════════════ COMPONENTS ═════════════════════════════════ */
+function HeatBar({ heat }) {
+  return (
+    <div className="heat-row">
+      {[0,1,2,3].map(i=><div key={i} className={`heat-dot${i<heat?" on":""}`}/>)}
+    </div>
+  );
+}
+
+function SelectCard({ item, selected, onSelect, showPrice=false, showHeat=false }) {
+  return (
+    <div className={`select-card${selected?" selected":""}`} onClick={()=>onSelect(item)}>
+      <div className="card-check">✓</div>
+      <div className="card-emoji">{item.emoji}</div>
+      <div className="card-name">{item.name}</div>
+      {item.sub  && <div className="card-sub">{item.sub}</div>}
+      {showPrice && item.extra>0 && <div className="card-price-tag">+${item.extra}</div>}
+      {showHeat  && <HeatBar heat={item.heat}/>}
+    </div>
+  );
+}
+
+function Toast({ msg, type="success" }) {
+  return <div className={`toast${msg?" show":""} ${type==="error"?"error":""}`}>{msg}</div>;
+}
+
+/* ═══════════════════════════════ MAIN APP ═══════════════════════════════════ */
+function App() {
+  const [tab, setTab]       = useState("order");
+  const [cart, setCart]     = useState([]);
+  const [toast, setToast]   = useState({msg:"",type:"success"});
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+  const [showInstall, setShowInstall] = useState(false);
+
+  // Builder
+  const emptyBuild = {size:null,base:null,protein:null,toppings:[],salsa:null};
+  const [step, setStep]   = useState(0);
+  const [build, setBuild] = useState(emptyBuild);
+  const [payMethod, setPay] = useState(null);
+
+  // Tracker
+  const [trackId, setTrackId]   = useState("");
+  const [tracked, setTracked]   = useState(null);
+
+  // Events
+  const [evType, setEvType]     = useState(null);
+  const [evForm, setEvForm]     = useState({name:"",phone:"",date:"",time:"",address:"",guests:"",notes:""});
+  const [evDone, setEvDone]     = useState(false);
+
+  // PWA install prompt
+  useEffect(()=>{
+    window.addEventListener("beforeinstallprompt", e=>{
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setShowInstall(true);
+    });
+    // Register SW
+    if("serviceWorker" in navigator){
+      navigator.serviceWorker.register("/sw.js").catch(()=>{});
+    }
+    // Detect if already installed
+    if(window.matchMedia("(display-mode: standalone)").matches) setShowInstall(false);
+  },[]);
+
+  const showToast = (msg, type="success") => {
+    setToast({msg, type});
+    setTimeout(()=>setToast({msg:"",type:"success"}), 2800);
+  };
+
+  const installApp = async () => {
+    if(!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const {outcome} = await deferredPrompt.userChoice;
+    if(outcome==="accepted") setShowInstall(false);
+  };
+
+  const toggleTopping = (t) => setBuild(b=>({
+    ...b,
+    toppings: b.toppings.find(x=>x.id===t.id)
+      ? b.toppings.filter(x=>x.id!==t.id)
+      : [...b.toppings, t]
+  }));
+
+  const addToCart = () => {
+    setCart(c=>[...c,{...build, price:price(build.size,build.protein), id:Date.now()}]);
+    setBuild(emptyBuild); setStep(0);
+    showToast("✅ Orden agregada al carrito");
+    setTab("order");
+  };
+
+  const removeFromCart = (id) => {
+    setCart(c=>c.filter(i=>i.id!==id));
+    showToast("🗑️ Orden eliminada");
+  };
+
+  const sendOrder = () => {
+    if(!payMethod){ showToast("⚠️ Selecciona método de pago","error"); return; }
+    wa(orderMsg(cart, PAYMENTS.find(p=>p.id===payMethod)?.name));
+    showToast("📲 Abriendo WhatsApp...");
+  };
+
+  const handleTrack = () => {
+    if(!trackId.trim()){ showToast("⚠️ Ingresa tu código","error"); return; }
+    setTracked({
+      id: trackId.toUpperCase(), statusIdx: 2,
+      steps:[
+        {label:"Pedido recibido",  desc:"Tu orden fue confirmada",     time:"12:30 pm", done:true },
+        {label:"En preparación",   desc:"Armando tu fórmula 🌮",       time:"12:36 pm", done:true },
+        {label:"Listo para entrega",desc:"Tu nacho está listo",        time:"12:43 pm", done:false},
+        {label:"Entregado",        desc:"¡Buen provecho!",             time:"--",       done:false},
+      ]
+    });
+  };
+
+  const sendEvent = () => {
+    if(!evType||!evForm.name||!evForm.date||!evForm.guests){
+      showToast("⚠️ Completa los campos requeridos","error"); return;
+    }
+    wa(eventMsg(evForm, evType));
+    setEvDone(true);
+  };
+
+  const cartTotal = cart.reduce((s,i)=>s+i.price,0);
+  const buildReady = build.size && build.base && build.protein && build.salsa;
+
+  /* ── AUTO ADVANCE ── */
+  const pick = (field, val, nextStep) => {
+    setBuild(b=>({...b,[field]:val}));
+    setTimeout(()=>setStep(nextStep), 260);
+  };
+
+  /* ─────────────────────────────────────────────────── RENDER ── */
+  return (
+    <>
+      {/* HEADER */}
+      <header className="top-header">
+        <div className="header-logo">NACHO<span>LAB</span></div>
+        <div className="header-right">
+          <button className="header-cart-btn" onClick={()=>setTab("cart")}>
+            🛒 <span>${cartTotal.toFixed(2)}</span>
+            {cart.length>0 && <span className="cart-count">{cart.length}</span>}
+          </button>
+        </div>
+      </header>
+
+      {/* ══ ORDER SCREEN ══════════════════════════════════════════ */}
+      {tab==="order" && (
+        <div className="screen">
+          {/* Hero */}
+          <div className="hero">
+            <div className="hero-pill">🧪 Ciudad de Panamá</div>
+            <h1>CREA TU<br/><em>FÓRMULA</em></h1>
+            <p>Nachos premium personalizados. Tú decides cada ingrediente.</p>
+            <div className="hero-actions">
+              <button className="btn btn-primary" onClick={()=>setStep(0)}>🌮 Armar nacho</button>
+              <button className="btn btn-secondary" onClick={()=>setTab("events")}>🎪 Eventos</button>
+            </div>
+          </div>
+
+          {/* Install Banner */}
+          {showInstall && (
+            <div className="install-banner">
+              <div className="install-icon">📲</div>
+              <div className="install-text">
+                <h4>Instalar como app</h4>
+                <p>Accede más rápido desde tu pantalla de inicio</p>
+              </div>
+              <button className="install-btn" onClick={installApp}>Instalar</button>
+            </div>
+          )}
+
+          {/* Step Pills */}
+          <div className="steps-scroll">
+            {STEPS.map((s,i)=>(
+              <button key={s}
+                className={`step-pill${step===i?" active":i<step?" done":""}`}
+                onClick={()=>i<=step&&setStep(i)}>
+                {i<step?"✓ ": `${i+1}. `}{s}
+              </button>
+            ))}
+          </div>
+
+          {/* STEP 0 — SIZE */}
+          {step===0 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Elige tu <em>tamaño</em></div>
+              </div>
+              <div className="size-grid">
+                {SIZES.map(sz=>(
+                  <div key={sz.id} className={`size-card${build.size?.id===sz.id?" selected":""}`}
+                    onClick={()=>pick("size",sz,1)}>
+                    <div className="sz-name">{sz.name}</div>
+                    <div className="sz-oz">{sz.oz}</div>
+                    <div className="sz-price">${sz.price}</div>
+                    {sz.badge && <div className="sz-badge">⭐ {sz.badge}</div>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* STEP 1 — BASE */}
+          {step===1 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Elige tu <em>base</em></div>
+                <div className="section-sub">120g de nachos frescos</div>
+              </div>
+              <div className="card-grid">
+                {BASES.map(b=>(
+                  <SelectCard key={b.id} item={b} selected={build.base?.id===b.id}
+                    onSelect={v=>pick("base",v,2)}/>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* STEP 2 — PROTEIN */}
+          {step===2 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Elige tu <em>proteína</em></div>
+                <div className="section-sub">100g sazonados al momento</div>
+              </div>
+              <div className="card-grid">
+                {PROTEINS.map(p=>(
+                  <SelectCard key={p.id} item={p} selected={build.protein?.id===p.id}
+                    onSelect={v=>pick("protein",v,3)} showPrice/>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* STEP 3 — TOPPINGS */}
+          {step===3 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Tus <em>toppings</em></div>
+                <div className="section-sub">Selecciona los que quieras</div>
+              </div>
+              <div className="toppings-wrap">
+                {TOPPINGS.map(t=>(
+                  <button key={t.id}
+                    className={`topping-chip${build.toppings.find(x=>x.id===t.id)?" active":""}`}
+                    onClick={()=>toggleTopping(t)}>
+                    {t.emoji} {t.name}
+                  </button>
+                ))}
+              </div>
+              <div className="btn-row">
+                <button className="btn btn-primary" onClick={()=>setStep(4)}>Continuar →</button>
+              </div>
+            </>
+          )}
+
+          {/* STEP 4 — SALSA */}
+          {step===4 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Elige tu <em>salsa</em></div>
+                <div className="section-sub">El toque final de tu fórmula</div>
+              </div>
+              <div className="card-grid">
+                {SALSAS.map(s=>(
+                  <SelectCard key={s.id} item={s} selected={build.salsa?.id===s.id}
+                    onSelect={v=>pick("salsa",v,5)} showHeat/>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* STEP 5 — SUMMARY */}
+          {step===5 && (
+            <>
+              <div className="screen-pad section-head">
+                <div className="section-title">Tu <em>fórmula</em></div>
+              </div>
+              <div className="summary-box">
+                {[
+                  ["Tamaño",   `${build.size?.name} · ${build.size?.oz}`],
+                  ["Base",      build.base?.name],
+                  ["Proteína",  build.protein?.name],
+                  ["Toppings",  build.toppings.length ? build.toppings.map(t=>t.name).join(", ") : "Sin extras"],
+                  ["Salsa",     build.salsa?.name],
+                ].map(([l,v])=>(
+                  <div key={l} className="sum-row">
+                    <span className="sum-label">{l}</span>
+                    <span className="sum-value">{v}</span>
+                  </div>
+                ))}
+                <div className="sum-row sum-total">
+                  <span className="sum-label">Total</span>
+                  <span className="sum-value">${price(build.size,build.protein).toFixed(2)}</span>
+                </div>
+              </div>
+              <div className="btn-row">
+                <button className="btn btn-ghost" onClick={()=>setStep(0)}>← Editar</button>
+                <button className="btn btn-primary" onClick={addToCart}>Agregar al carrito 🛒</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ══ CART SCREEN ═══════════════════════════════════════════ */}
+      {tab==="cart" && (
+        <div className="screen">
+          <div className="screen-pad section-head" style={{paddingTop:20}}>
+            <div className="section-title">Tu <em>carrito</em></div>
+            <div className="section-sub">{cart.length} orden{cart.length!==1?"es":""}</div>
+          </div>
+
+          {cart.length===0 ? (
+            <div className="cart-empty">
+              <div className="big-emoji">🌮</div>
+              <h3>Tu carrito está vacío</h3>
+              <p>Arma tu primera fórmula personalizada</p>
+              <button className="btn btn-primary" onClick={()=>setTab("order")}>Empezar a ordenar</button>
+            </div>
+          ) : (
+            <>
+              {cart.map((item,idx)=>(
+                <div key={item.id} className="cart-item">
+                  <div className="cart-item-body">
+                    <h4>🌮 Nacho {item.size.name} #{idx+1}</h4>
+                    <p>
+                      {item.base.name} · {item.protein.name}<br/>
+                      {item.toppings.length>0 && item.toppings.map(t=>t.name).join(", ")+" · "}
+                      Salsa {item.salsa.name}
+                    </p>
+                  </div>
+                  <div className="cart-item-right">
+                    <span className="cart-item-price">${item.price.toFixed(2)}</span>
+                    <button className="btn btn-danger" onClick={()=>removeFromCart(item.id)}>✕ Quitar</button>
+                  </div>
+                </div>
+              ))}
+
+              <div className="cart-total-card">
+                <div>
+                  <div className="tot-label">Total del pedido</div>
+                  <div className="tot-amount">${cartTotal.toFixed(2)}</div>
+                </div>
+                <button className="btn btn-secondary" onClick={()=>setTab("order")}>+ Agregar</button>
+              </div>
+
+              <div className="screen-pad" style={{paddingTop:24}}>
+                <div className="section-title" style={{fontSize:26}}>Método de <em>pago</em></div>
+              </div>
+              <div className="pay-grid">
+                {PAYMENTS.map(pm=>(
+                  <div key={pm.id} className={`pay-card${payMethod===pm.id?" selected":""}`}
+                    onClick={()=>setPay(pm.id)}>
+                    <div className="pay-icon">{pm.icon}</div>
+                    <div className="pay-name">{pm.name}</div>
+                    <div className="pay-desc">{pm.desc}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{padding:"20px 20px 0"}}>
+                <button className="btn btn-wa btn-full" style={{padding:"16px",fontSize:16}}
+                  onClick={sendOrder} disabled={!payMethod}>
+                  📲 Enviar pedido por WhatsApp
+                </button>
+                <p className="info-note">Te confirmaremos en minutos vía WhatsApp</p>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ══ TRACK SCREEN ══════════════════════════════════════════ */}
+      {tab==="track" && (
+        <div className="screen">
+          <div className="screen-pad section-head" style={{paddingTop:20}}>
+            <div className="section-title">Rastrear <em>pedido</em></div>
+            <div className="section-sub">Ingresa el código que te enviamos</div>
+          </div>
+
+          <div className="track-form">
+            <div className="input-group">
+              <label>Código de pedido</label>
+              <input placeholder="Ej: NL-001" value={trackId}
+                onChange={e=>setTrackId(e.target.value)}
+                onKeyDown={e=>e.key==="Enter"&&handleTrack()}/>
+            </div>
+            <button className="btn btn-primary" onClick={handleTrack}>🔍 Rastrear</button>
+          </div>
+
+          {tracked && (
+            <div className="track-result">
+              <div className="track-header">
+                <div>
+                  <div className="track-id-label">Pedido</div>
+                  <div className="track-id">#{tracked.id}</div>
+                </div>
+                <span className="tag tag-y">⏳ En proceso</span>
+              </div>
+
+              <div className="track-steps">
+                {tracked.steps.map((s,i)=>(
+                  <div key={i} className="track-step">
+                    <div className="track-line">
+                      <div className={`track-dot${s.done?" done":i===tracked.statusIdx?" active":""}`}>
+                        {s.done?"✓": i===tracked.statusIdx?"⏳":"·"}
+                      </div>
+                      {i<tracked.steps.length-1 && <div className={`track-conn${s.done?" done":""}`}/>}
+                    </div>
+                    <div className="track-info">
+                      <h4 className={s.done?"done-h4": i===tracked.statusIdx?"active-h4":"idle-h4"}
+                        style={{color: s.done?"var(--green)": i===tracked.statusIdx?"var(--yellow)":"var(--gray2)"}}>
+                        {s.label}
+                      </h4>
+                      <p>{s.desc}</p>
+                      <div className="track-time">{s.time}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="wa-hint">
+                <p>¿Tienes dudas con tu pedido?</p>
+                <button className="btn btn-wa"
+                  onClick={()=>wa(`Hola, consulto sobre mi pedido #${tracked.id}`)}>
+                  💬 Consultar por WhatsApp
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ══ EVENTS SCREEN ═════════════════════════════════════════ */}
+      {tab==="events" && (
+        <div className="screen">
+          <div className="screen-pad section-head" style={{paddingTop:20}}>
+            <div className="section-title">Reservar <em>evento</em></div>
+            <div className="section-sub">Llevamos el truck a donde estés. Desde 10 personas.</div>
+          </div>
+
+          {evDone ? (
+            <div className="success-screen">
+              <div className="s-icon">🎉</div>
+              <h2>¡RESERVA ENVIADA!</h2>
+              <p>Te contactaremos por WhatsApp en las próximas horas para confirmar los detalles.</p>
+              <button className="btn btn-secondary" onClick={()=>{setEvDone(false);setEvType(null);setEvForm({name:"",phone:"",date:"",time:"",address:"",guests:"",notes:""});}}>
+                Nueva reserva
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="event-grid">
+                {EVENTS.map(ev=>(
+                  <div key={ev.id} className={`event-card${evType?.id===ev.id?" selected":""}`}
+                    onClick={()=>setEvType(ev)}>
+                    <div className="ev-icon">{ev.icon}</div>
+                    <div className="ev-name">{ev.name}</div>
+                    <div className="ev-min">Mín. {ev.min} personas</div>
+                    <div className="ev-price">${ev.ppp}/persona</div>
+                  </div>
+                ))}
+              </div>
+
+              {evType && (
+                <div className="track-form" style={{paddingTop:24}}>
+                  <div className="section-title" style={{fontSize:22,marginBottom:16}}>Detalles del <em>evento</em></div>
+
+                  <div className="input-row">
+                    <div className="input-group">
+                      <label>Nombre / Empresa *</label>
+                      <input placeholder="Tu nombre" value={evForm.name} onChange={e=>setEvForm(f=>({...f,name:e.target.value}))}/>
+                    </div>
+                    <div className="input-group">
+                      <label>Teléfono *</label>
+                      <input placeholder="+507 6000-0000" type="tel" value={evForm.phone} onChange={e=>setEvForm(f=>({...f,phone:e.target.value}))}/>
+                    </div>
+                  </div>
+                  <div className="input-row">
+                    <div className="input-group">
+                      <label>Fecha *</label>
+                      <input type="date" value={evForm.date} onChange={e=>setEvForm(f=>({...f,date:e.target.value}))}/>
+                    </div>
+                    <div className="input-group">
+                      <label>Hora inicio *</label>
+                      <input type="time" value={evForm.time} onChange={e=>setEvForm(f=>({...f,time:e.target.value}))}/>
+                    </div>
+                  </div>
+                  <div className="input-row">
+                    <div className="input-group">
+                      <label>Personas *</label>
+                      <input type="number" placeholder="20" min="1" value={evForm.guests} onChange={e=>setEvForm(f=>({...f,guests:e.target.value}))}/>
+                    </div>
+                    <div className="input-group">
+                      <label>Dirección *</label>
+                      <input placeholder="Zona / Dirección" value={evForm.address} onChange={e=>setEvForm(f=>({...f,address:e.target.value}))}/>
+                    </div>
+                  </div>
+                  <div className="input-group">
+                    <label>Notas adicionales</label>
+                    <textarea placeholder="Requerimientos especiales, alergias..." value={evForm.notes} onChange={e=>setEvForm(f=>({...f,notes:e.target.value}))}/>
+                  </div>
+
+                  {evForm.guests && (
+                    <div className="summary-box" style={{margin:"0 0 16px"}}>
+                      <div className="sum-row">
+                        <span className="sum-label">Tipo</span>
+                        <span className="sum-value">{evType.name}</span>
+                      </div>
+                      <div className="sum-row">
+                        <span className="sum-label">Personas</span>
+                        <span className="sum-value">{evForm.guests}</span>
+                      </div>
+                      <div className="sum-row sum-total">
+                        <span className="sum-label">Total estimado</span>
+                        <span className="sum-value">${(Number(evForm.guests)*evType.ppp).toFixed(2)}</span>
+                      </div>
+                    </div>
+                  )}
+
+                  <button className="btn btn-wa btn-full" style={{padding:"16px",fontSize:16}} onClick={sendEvent}>
+                    📲 Enviar reserva por WhatsApp
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* BOTTOM NAV */}
+      <nav className="bottom-nav">
+        {[
+          ["order","🌮","Ordenar"],
+          ["cart","🛒","Carrito"],
+          ["track","📍","Rastrear"],
+          ["events","🎪","Eventos"],
+        ].map(([id,icon,label])=>(
+          <button key={id} className={`bnav-item${tab===id?" active":""}`} onClick={()=>setTab(id)}>
+            <span className="icon">{icon}</span>
+            <span>{label}</span>
+            {id==="cart" && cart.length>0 && <span className="bnav-badge">{cart.length}</span>}
+          </button>
+        ))}
+      </nav>
+
+      <Toast msg={toast.msg} type={toast.type}/>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("app")).render(<App/>);
+</script>
+
+<!-- PWA Service Worker Registration -->
+<script>
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", ()=>{
+      navigator.serviceWorker.register("/sw.js")
+        .then(r=>console.log("SW registered:", r.scope))
+        .catch(e=>console.log("SW error:", e));
+    });
+  }
+</script>
+</body>
+</html>
